@@ -1,0 +1,34 @@
+name: Unzip Family Feud
+
+on:
+  workflow_dispatch:
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract and remove zip file
+        run: |
+          if [ -f "family-feud.zip" ]; then
+            echo "Extracting family-feud.zip..."
+            unzip -o "family-feud.zip"
+            echo "Removing family-feud.zip..."
+            rm "family-feud.zip"
+          else
+            echo "Error: family-feud.zip not found!"
+            exit 1
+          fi
+
+      - name: Commit and push changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Auto-extract and remove family-feud.zip" || echo "No changes to commit"
+          git push
